@@ -16,18 +16,21 @@ public class NreService : INreService
         _logger = logger;
     }
 
-    public Task<IReadOnlyList<NreSourceViewModel>?> GetSourcesAsync()
-        => GetListAsync<NreSourceViewModel>("ner/sources");
+    public async Task<IReadOnlyList<NreSourceViewModel>?> GetSourcesAsync()
+        => await GetAsync<List<NreSourceViewModel>>("ner/sources");
 
-    public Task<IReadOnlyList<NreSourceProductionViewModel>?> GetProductionComparisonAsync()
-        => GetListAsync<NreSourceProductionViewModel>("ner/comparison");
+    public async Task<IReadOnlyList<NreSourceProductionViewModel>?> GetProductionComparisonAsync()
+        => await GetAsync<List<NreSourceProductionViewModel>>("ner/comparison");
 
-    private async Task<IReadOnlyList<T>?> GetListAsync<T>(string path)
+    public Task<NreSourceHistoryViewModel?> GetSourceHistoryAsync(string slug)
+        => GetAsync<NreSourceHistoryViewModel>($"ner/sources/{Uri.EscapeDataString(slug)}/production");
+
+    private async Task<T?> GetAsync<T>(string path) where T : class
     {
         try
         {
             // GetFromJsonAsync uses web defaults, so camelCase JSON maps to our properties.
-            return await _client.GetFromJsonAsync<List<T>>($"{_baseUrl}/{path}");
+            return await _client.GetFromJsonAsync<T>($"{_baseUrl}/{path}");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
