@@ -1,6 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using NREPortal.DAL;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+// The API is the only executable that talks directly to SQL Server.
+builder.Services.AddDbContext<NREPortalContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

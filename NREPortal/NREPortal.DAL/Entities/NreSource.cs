@@ -10,4 +10,6 @@ public class NreSource
     public string Name { get; set; } = string.Empty;
     // Label is the short text displayed under the source icon.
     public string Label { get; set; } = string.Empty;
+
+    public ICollection<NreProduction> Productions { get; set; } = new List<NreProduction>();
 }
