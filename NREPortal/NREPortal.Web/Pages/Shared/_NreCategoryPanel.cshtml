@@ -1,0 +1,27 @@
+@model NreCategoryPanelViewModel
+
+@* Panel of the 4 NRE sources, shared by the NER page and the source pages.
+   Each icon links to /ner/{slug}, except the one of the page being displayed. *@
+<fieldset class="nre-panel">
+    <legend>@Model.Title</legend>
+    <div class="nre-panel-grid">
+        @foreach (var source in Model.Sources)
+        {
+            var icon = $"/img/nre/{source.Slug}.svg";
+            if (source.Slug == Model.CurrentSlug)
+            {
+                <div class="nre-tile nre-tile-current" aria-current="page">
+                    <img src="@icon" alt="" />
+                    <span>@source.Label</span>
+                </div>
+            }
+            else
+            {
+                <a class="nre-tile" href="/ner/@source.Slug">
+                    <img src="@icon" alt="" />
+                    <span>@source.Label</span>
+                </a>
+            }
+        }
+    </div>
+</fieldset>

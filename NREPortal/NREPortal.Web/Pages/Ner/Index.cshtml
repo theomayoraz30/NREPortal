@@ -1,0 +1,57 @@
+@page "/ner"
+@model IndexModel
+@{
+    ViewData["Title"] = "Nouvelles énergies renouvelables";
+    var breadcrumb = new[]
+    {
+        new BreadcrumbItem("Home", "/"),
+        new BreadcrumbItem("NER")
+    };
+    var categoryPanel = new NreCategoryPanelViewModel
+    {
+        Title = "Détail nouvelles ER",
+        Sources = Model.Sources
+    };
+}
+
+<h1 class="text-center">Nouvelles énergies renouvelables</h1>
+
+<partial name="_Breadcrumb" model="breadcrumb" />
+
+<div class="row">
+    <div class="col-md-5">
+        @if (Model.ApiUnavailable)
+        {
+            <div class="alert alert-warning" role="alert">
+                Les données sont momentanément indisponibles. Veuillez réessayer plus tard.
+            </div>
+        }
+        else
+        {
+            <partial name="_NreCategoryPanel" model="categoryPanel" />
+
+            <section class="mt-4">
+                <h2 class="h5">Production [kWh] par source</h2>
+                @if (Model.Comparison.Count == 0)
+                {
+                    <p class="text-muted">Aucune donnée de production disponible pour le moment.</p>
+                }
+                else
+                {
+                    <div class="nre-chart">
+                        <canvas id="nre-comparison-chart" data-comparison="@Model.ComparisonJson"
+                                role="img" aria-label="Comparaison de la production en kWh entre les sources"></canvas>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+    <div class="col-md-7">
+        @* US-07: "Ajouter mon installation" button, US-05: map *@
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/nre-comparison-chart.js" asp-append-version="true"></script>
+}

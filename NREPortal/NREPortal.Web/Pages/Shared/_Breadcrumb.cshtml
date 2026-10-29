@@ -1,0 +1,18 @@
+@model IEnumerable<BreadcrumbItem>
+
+@* Breadcrumb shared by every page (Home > NER > ...), with the ">" separator of the wireframes. *@
+<nav aria-label="breadcrumb" style="--bs-breadcrumb-divider: '>';">
+    <ol class="breadcrumb">
+        @foreach (var item in Model)
+        {
+            if (item.Url is null)
+            {
+                <li class="breadcrumb-item active" aria-current="page">@item.Label</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item"><a href="@item.Url">@item.Label</a></li>
+            }
+        }
+    </ol>
+</nav>

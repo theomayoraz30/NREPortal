@@ -1,7 +1,12 @@
+using NREPortal.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+// Typed HttpClient registrations keep all API calls behind small service
+// interfaces instead of letting pages build raw HTTP requests.
+builder.Services.AddHttpClient<INreService, NreService>();
 
 var app = builder.Build();
 
