@@ -1,0 +1,40 @@
+using Microsoft.EntityFrameworkCore;
+using NREPortal.API.Business.Interfaces;
+using NREPortal.API.Extensions;
+using NREPortal.API.Models.DTOs;
+using NREPortal.DAL;
+
+namespace NREPortal.API.Business.Services;
+
+// Reads NRE sources and the production comparison between them from the database.
+public class NreService : INreService
+{
+    private readonly NREPortalContext _context;
+
+    public NreService(NREPortalContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IReadOnlyList<NreSourceDTO>> GetSourcesAsync()
+    {
+        var sources = await _context.NreSources
+            .AsNoTracking()
+            .OrderBy(s => s.NreSourceId)
+            .ToListAsync();
+
+        return sources.Select(s => s.ToNreSourceDTO()).ToList();
+    }
+
+    public async Task<IReadOnlyList<NreSourceProductionDTO>> GetProductionComparisonAsync()
+    {
+        // The total is computed by SQL Server so only one row per source is loaded.
+        var totals = await _context.NreSources
+            .AsNoTracking()
+            .OrderBy(s => s.NreSourceId)
+            .Select(s => new { Source = s, TotalKwh = s.Productions.Sum(p => p.ProductionKwh) })
+            .ToListAsync();
+
+        return totals.Select(t => t.Source.ToNreSourceProductionDTO(t.TotalKwh)).ToList();
+    }
+}
