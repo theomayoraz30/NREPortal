@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using NREPortal.Web.Models;
@@ -20,6 +21,11 @@ namespace NREPortal.Web.Pages.Ner
 
         public IReadOnlyList<NreSourceViewModel> Sources { get; private set; } = Array.Empty<NreSourceViewModel>();
 
+        public NreSourceHistoryViewModel History { get; private set; } = new();
+
+        // Monthly production in camelCase JSON, read by the line chart script.
+        public string ProductionJson => JsonSerializer.Serialize(History.Production, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
         // True when the API could not be reached, so the page shows a message instead of failing.
         public bool ApiUnavailable { get; private set; }
 
@@ -39,8 +45,16 @@ namespace NREPortal.Web.Pages.Ner
                 return NotFound();
             }
 
+            var history = await _nreService.GetSourceHistoryAsync(slug);
+            if (history is null)
+            {
+                ApiUnavailable = true;
+                return Page();
+            }
+
             Sources = sources;
             Source = source;
+            History = history;
             return Page();
         }
     }
