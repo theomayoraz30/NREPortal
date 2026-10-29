@@ -20,3 +20,54 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* NRE category panel (2x2 icons) */
+.nre-panel {
+  border: 2px solid #212529;
+  border-radius: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+
+.nre-panel legend {
+  float: none;
+  width: auto;
+  padding: 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.nre-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.nre-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem;
+  border: 2px solid #212529;
+  border-radius: 0.5rem;
+  color: #212529;
+  text-decoration: none;
+}
+
+.nre-tile img {
+  width: 4rem;
+  height: 4rem;
+}
+
+a.nre-tile:hover {
+  background-color: #e9ecef;
+}
+
+/* The icon of the page being displayed is not a link. */
+.nre-tile-current {
+  background-color: #dee2e6;
+}
+
+/* Fixed height so the bar chart does not grow with its container. */
+.nre-chart {
+  position: relative;
+  height: 18rem;
+}
