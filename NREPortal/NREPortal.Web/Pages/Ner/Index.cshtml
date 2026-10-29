@@ -1,0 +1,23 @@
+@page "/ner"
+@model IndexModel
+@{
+    ViewData["Title"] = "Nouvelles énergies renouvelables";
+    var breadcrumb = new[]
+    {
+        new BreadcrumbItem("Home", "/"),
+        new BreadcrumbItem("NER")
+    };
+}
+
+<h1 class="text-center">Nouvelles énergies renouvelables</h1>
+
+<partial name="_Breadcrumb" model="breadcrumb" />
+
+<div class="row">
+    <div class="col-md-5">
+        @* US-04: categories panel and production comparison chart *@
+    </div>
+    <div class="col-md-7">
+        @* US-07: "Ajouter mon installation" button, US-05: map *@
+    </div>
+</div>
