@@ -1,0 +1,40 @@
+@page "/ner/{slug}"
+@model SourceModel
+@{
+    var title = Model.ApiUnavailable ? "Nouvelles énergies renouvelables" : Model.Source.Name;
+    ViewData["Title"] = title;
+    var breadcrumb = new[]
+    {
+        new BreadcrumbItem("Home", "/"),
+        new BreadcrumbItem("NER", "/ner"),
+        new BreadcrumbItem(title)
+    };
+    var categoryPanel = new NreCategoryPanelViewModel
+    {
+        Title = "Nouvelles ER",
+        Sources = Model.Sources,
+        CurrentSlug = Model.Source.Slug
+    };
+}
+
+<h1 class="text-center">@title</h1>
+
+<partial name="_Breadcrumb" model="breadcrumb" />
+
+@if (Model.ApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">
+        Les données sont momentanément indisponibles. Veuillez réessayer plus tard.
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            @* Production [kWh] chart of the source *@
+        </div>
+        <div class="col-md-4">
+            <partial name="_NreCategoryPanel" model="categoryPanel" />
+        </div>
+    </div>
+}
