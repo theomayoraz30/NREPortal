@@ -24,4 +24,14 @@ public class NreController : ControllerBase
     [HttpGet("comparison")]
     public async Task<IActionResult> GetComparison()
         => Ok(await _nreService.GetProductionComparisonAsync());
+
+    // Monthly production of one source, used by the source pages (line chart).
+    [HttpGet("sources/{slug}/production")]
+    public async Task<IActionResult> GetSourceProduction(string slug)
+    {
+        var history = await _nreService.GetSourceHistoryAsync(slug);
+        if (history is null)
+            return NotFound(new { error = "NRE_SOURCE_NOT_FOUND", message = "NRE source not found." });
+        return Ok(history);
+    }
 }
