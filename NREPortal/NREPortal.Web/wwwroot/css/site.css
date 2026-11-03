@@ -71,3 +71,18 @@ a.nre-tile:hover {
   position: relative;
   height: 18rem;
 }
+
+/* Installations map on the NER page */
+.nre-map {
+  height: 32rem;
+  border: 2px solid #212529;
+  border-radius: 0.5rem;
+}
+
+/* Installation icon: white tile with a dark border, like the category icons. */
+.nre-map-icon {
+  padding: 3px;
+  background-color: #fff;
+  border: 2px solid #212529;
+  border-radius: 0.375rem;
+}

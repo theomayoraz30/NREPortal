@@ -22,6 +22,9 @@ public class NreService : INreService
     public Task<IReadOnlyList<NreSourceProductionViewModel>?> GetProductionComparisonAsync()
         => GetListAsync<NreSourceProductionViewModel>("ner/comparison");
 
+    public Task<IReadOnlyList<NreInstallationViewModel>?> GetInstallationsAsync()
+        => GetListAsync<NreInstallationViewModel>("ner/installations");
+
     private async Task<IReadOnlyList<T>?> GetListAsync<T>(string path)
     {
         try
