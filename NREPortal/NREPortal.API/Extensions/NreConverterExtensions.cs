@@ -20,4 +20,16 @@ public static class NreConverterExtensions
         Name = source.Name,
         ProductionKwh = productionKwh
     };
+
+    // The NreSource of the installation must be loaded.
+    public static NreInstallationDTO ToNreInstallationDTO(this NreInstallation installation) => new()
+    {
+        Name = installation.Name,
+        Latitude = installation.Latitude,
+        Longitude = installation.Longitude,
+        SourceSlug = installation.NreSource.Slug,
+        SourceName = installation.NreSource.Name,
+        Description = installation.Description,
+        LastUpdate = installation.LastUpdate
+    };
 }

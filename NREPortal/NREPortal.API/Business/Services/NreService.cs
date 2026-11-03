@@ -37,4 +37,15 @@ public class NreService : INreService
 
         return totals.Select(t => t.Source.ToNreSourceProductionDTO(t.TotalKwh)).ToList();
     }
+
+    public async Task<IReadOnlyList<NreInstallationDTO>> GetInstallationsAsync()
+    {
+        var installations = await _context.NreInstallations
+            .AsNoTracking()
+            .Include(i => i.NreSource)
+            .OrderBy(i => i.NreInstallationId)
+            .ToListAsync();
+
+        return installations.Select(i => i.ToNreInstallationDTO()).ToList();
+    }
 }
