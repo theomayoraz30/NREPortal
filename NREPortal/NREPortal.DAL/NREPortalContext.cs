@@ -10,6 +10,7 @@ public class NREPortalContext : DbContext
 
     public DbSet<NreSource> NreSources => Set<NreSource>();
     public DbSet<NreProduction> NreProductions => Set<NreProduction>();
+    public DbSet<NreInstallation> NreInstallations => Set<NreInstallation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,7 +25,14 @@ public class NREPortalContext : DbContext
             .WithOne(p => p.NreSource)
             .HasForeignKey(p => p.NreSourceId);
 
+        // Each installation on the map has one energy type.
+        modelBuilder.Entity<NreSource>()
+            .HasMany(s => s.Installations)
+            .WithOne(i => i.NreSource)
+            .HasForeignKey(i => i.NreSourceId);
+
         modelBuilder.Entity<NreSource>().HasData(NreSeedData.Sources);
         modelBuilder.Entity<NreProduction>().HasData(NreSeedData.Productions);
+        modelBuilder.Entity<NreInstallation>().HasData(NreSeedData.Installations);
     }
 }
