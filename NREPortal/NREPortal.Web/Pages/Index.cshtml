@@ -6,6 +6,14 @@
 
 <h1 class="text-center mb-4">Portail des énergies renouvelables en VS</h1>
 
+@* Shortcut to the NER categories page, placed at the top so it is visible without scrolling. *@
+<div class="d-flex justify-content-end mb-3">
+    <a class="nre-tile" asp-page="/Ner/Index">
+        <img src="~/img/detail-ner.svg" alt="" />
+        <span>Détail NER</span>
+    </a>
+</div>
+
 @if (Model.ApiUnavailable)
 {
     <div class="alert alert-warning" role="alert">
