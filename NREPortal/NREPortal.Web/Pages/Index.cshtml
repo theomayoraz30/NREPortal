@@ -1,10 +1,52 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1 class="text-center mb-4">Portail des énergies renouvelables en VS</h1>
+
+@if (Model.ApiUnavailable)
+{
+    <div class="alert alert-warning" role="alert">
+        Les données sont momentanément indisponibles. Veuillez réessayer plus tard.
+    </div>
+}
+else
+{
+    <div class="row">
+        <section class="col-md-6 mb-4">
+            <h2 class="h5">Production [kWh]</h2>
+            @if (Model.Trend.Count == 0)
+            {
+                <p class="text-muted">Aucune donnée de production disponible pour cette période.</p>
+            }
+            else
+            {
+                <div class="nre-chart">
+                    <canvas id="production-trend-chart" data-trend="@Model.TrendJson"
+                            role="img" aria-label="Évolution de la production en kWh"></canvas>
+                </div>
+            }
+        </section>
+        <section class="col-md-6 mb-4">
+            <h2 class="h5">Puissance [kW]</h2>
+            @if (Model.Trend.Count == 0)
+            {
+                <p class="text-muted">Aucune donnée de puissance disponible pour cette période.</p>
+            }
+            else
+            {
+                <div class="nre-chart">
+                    <canvas id="power-trend-chart" data-trend="@Model.TrendJson"
+                            role="img" aria-label="Évolution de la puissance en kW"></canvas>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/home-trend-charts.js" asp-append-version="true"></script>
+}

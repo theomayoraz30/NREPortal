@@ -12,4 +12,5 @@ public interface INreService
     Task<NreSourceHistoryDTO?> GetSourceHistoryAsync(string slug);
 
     Task<IReadOnlyList<NreInstallationDTO>> GetInstallationsAsync();
+    Task<IReadOnlyList<NreMonthlyTrendDTO>> GetMonthlyTrendAsync();
 }

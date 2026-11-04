@@ -28,6 +28,9 @@ public class NreService : INreService
     public Task<NreSourceHistoryViewModel?> GetSourceHistoryAsync(string slug)
         => GetAsync<NreSourceHistoryViewModel>($"ner/sources/{Uri.EscapeDataString(slug)}/production");
 
+    public async Task<IReadOnlyList<NreMonthlyTrendViewModel>?> GetMonthlyTrendAsync()
+        => await GetAsync<List<NreMonthlyTrendViewModel>>("ner/trend");
+
     private async Task<T?> GetAsync<T>(string path) where T : class
     {
         try
