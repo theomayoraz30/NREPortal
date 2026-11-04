@@ -31,6 +31,9 @@ public class NreService : INreService
     public async Task<IReadOnlyList<NreMonthlyTrendViewModel>?> GetMonthlyTrendAsync()
         => await GetAsync<List<NreMonthlyTrendViewModel>>("ner/trend");
 
+    public async Task<IReadOnlyList<ProductionShareViewModel>?> GetProductionBreakdownAsync()
+        => await GetAsync<List<ProductionShareViewModel>>("ner/breakdown");
+
     private async Task<T?> GetAsync<T>(string path) where T : class
     {
         try

@@ -13,4 +13,5 @@ public interface INreService
 
     Task<IReadOnlyList<NreInstallationDTO>> GetInstallationsAsync();
     Task<IReadOnlyList<NreMonthlyTrendDTO>> GetMonthlyTrendAsync();
+    Task<IReadOnlyList<ProductionShareDTO>> GetProductionBreakdownAsync();
 }

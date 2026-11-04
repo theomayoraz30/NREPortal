@@ -22,6 +22,40 @@ namespace NREPortal.DAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("NREPortal.DAL.Entities.EnergyCategory", b =>
+                {
+                    b.Property<int>("EnergyCategoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnergyCategoryId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("YearlyProductionKwh")
+                        .HasColumnType("float");
+
+                    b.HasKey("EnergyCategoryId");
+
+                    b.ToTable("EnergyCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            EnergyCategoryId = 1,
+                            Name = "Hydraulique au fil de l'eau",
+                            YearlyProductionKwh = 85000000.0
+                        },
+                        new
+                        {
+                            EnergyCategoryId = 2,
+                            Name = "Hydraulique à accumulation",
+                            YearlyProductionKwh = 130000000.0
+                        });
+                });
+
             modelBuilder.Entity("NREPortal.DAL.Entities.NreInstallation", b =>
                 {
                     b.Property<int>("NreInstallationId")

@@ -44,9 +44,25 @@ else
             }
         </section>
     </div>
+
+    <section class="mb-4">
+        <h2 class="h5">Répartition de la production</h2>
+        @if (Model.Breakdown.Count == 0)
+        {
+            <p class="text-muted">Aucune donnée de production disponible pour le moment.</p>
+        }
+        else
+        {
+            <div class="nre-chart">
+                <canvas id="production-breakdown-chart" data-breakdown="@Model.BreakdownJson"
+                        role="img" aria-label="Répartition de la production du canton par catégorie"></canvas>
+            </div>
+        }
+    </section>
 }
 
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js"></script>
     <script src="~/js/home-trend-charts.js" asp-append-version="true"></script>
+    <script src="~/js/home-breakdown-chart.js" asp-append-version="true"></script>
 }

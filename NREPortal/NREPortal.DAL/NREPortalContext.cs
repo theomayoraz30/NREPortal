@@ -11,6 +11,7 @@ public class NREPortalContext : DbContext
     public DbSet<NreSource> NreSources => Set<NreSource>();
     public DbSet<NreProduction> NreProductions => Set<NreProduction>();
     public DbSet<NreInstallation> NreInstallations => Set<NreInstallation>();
+    public DbSet<EnergyCategory> EnergyCategories => Set<EnergyCategory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,5 +35,6 @@ public class NREPortalContext : DbContext
         modelBuilder.Entity<NreSource>().HasData(NreSeedData.Sources);
         modelBuilder.Entity<NreProduction>().HasData(NreSeedData.Productions);
         modelBuilder.Entity<NreInstallation>().HasData(NreSeedData.Installations);
+        modelBuilder.Entity<EnergyCategory>().HasData(NreSeedData.EnergyCategories);
     }
 }
