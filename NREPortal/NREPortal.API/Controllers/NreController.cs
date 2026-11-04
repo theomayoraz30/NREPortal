@@ -24,4 +24,9 @@ public class NreController : ControllerBase
     [HttpGet("comparison")]
     public async Task<IActionResult> GetComparison()
         => Ok(await _nreService.GetProductionComparisonAsync());
+
+    // Installations with their location, type, last update and description, used by the map.
+    [HttpGet("installations")]
+    public async Task<IActionResult> GetInstallations()
+        => Ok(await _nreService.GetInstallationsAsync());
 }
