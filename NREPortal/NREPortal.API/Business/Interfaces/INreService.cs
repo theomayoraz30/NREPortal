@@ -10,4 +10,6 @@ public interface INreService
 
     // Monthly production history of a source, or null when no source has this slug.
     Task<NreSourceHistoryDTO?> GetSourceHistoryAsync(string slug);
+
+    Task<IReadOnlyList<NreInstallationDTO>> GetInstallationsAsync();
 }

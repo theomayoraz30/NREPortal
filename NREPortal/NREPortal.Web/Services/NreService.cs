@@ -22,6 +22,9 @@ public class NreService : INreService
     public async Task<IReadOnlyList<NreSourceProductionViewModel>?> GetProductionComparisonAsync()
         => await GetAsync<List<NreSourceProductionViewModel>>("ner/comparison");
 
+    public async Task<IReadOnlyList<NreInstallationViewModel>?> GetInstallationsAsync()
+        => await GetAsync<List<NreInstallationViewModel>>("ner/installations");
+
     public Task<NreSourceHistoryViewModel?> GetSourceHistoryAsync(string slug)
         => GetAsync<NreSourceHistoryViewModel>($"ner/sources/{Uri.EscapeDataString(slug)}/production");
 

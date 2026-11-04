@@ -34,4 +34,9 @@ public class NreController : ControllerBase
             return NotFound(new { error = "NRE_SOURCE_NOT_FOUND", message = "NRE source not found." });
         return Ok(history);
     }
+
+    // Installations with their location, type, last update and description, used by the map.
+    [HttpGet("installations")]
+    public async Task<IActionResult> GetInstallations()
+        => Ok(await _nreService.GetInstallationsAsync());
 }

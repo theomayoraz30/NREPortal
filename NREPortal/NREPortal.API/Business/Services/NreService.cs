@@ -47,4 +47,15 @@ public class NreService : INreService
 
         return source?.ToNreSourceHistoryDTO();
     }
+
+    public async Task<IReadOnlyList<NreInstallationDTO>> GetInstallationsAsync()
+    {
+        var installations = await _context.NreInstallations
+            .AsNoTracking()
+            .Include(i => i.NreSource)
+            .OrderBy(i => i.NreInstallationId)
+            .ToListAsync();
+
+        return installations.Select(i => i.ToNreInstallationDTO()).ToList();
+    }
 }

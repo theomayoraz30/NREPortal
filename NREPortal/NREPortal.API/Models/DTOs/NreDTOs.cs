@@ -30,3 +30,16 @@ public class NreSourceHistoryDTO
     public string Name { get; set; } = string.Empty;
     public IReadOnlyList<NreMonthlyProductionDTO> Production { get; set; } = Array.Empty<NreMonthlyProductionDTO>();
 }
+
+// NRE installation shown on the map of the NER page and in its info window.
+public class NreInstallationDTO
+{
+    public string Name { get; set; } = string.Empty;
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    // Slug and name of the source: the slug picks the map icon, the name is the type in the info window.
+    public string SourceSlug { get; set; } = string.Empty;
+    public string SourceName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public DateOnly LastUpdate { get; set; }
+}
