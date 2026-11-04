@@ -41,6 +41,23 @@
         return content;
     }
 
+    // Nearby installations are grouped into a single badge showing how many there are,
+    // so the icons never overlap. Zooming in (or clicking the badge) splits the group;
+    // installations at the exact same place are spread around the badge at maximum zoom.
+    const clusters = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 40,
+        iconCreateFunction: cluster => {
+            const count = cluster.getChildCount();
+            return L.divIcon({
+                html: "<span>" + count + "</span>",
+                className: "nre-map-cluster",
+                iconSize: [iconSize + 4, iconSize + 4]
+            });
+        }
+    });
+    map.addLayer(clusters);
+
     installations.forEach(installation => {
         // Same icon as the source in the categories panel.
         const icon = L.icon({
@@ -54,6 +71,6 @@
             title: installation.sourceName + " - " + installation.name
         })
             .bindPopup(createInfoWindow(installation))
-            .addTo(map);
+            .addTo(clusters);
     });
 })();
