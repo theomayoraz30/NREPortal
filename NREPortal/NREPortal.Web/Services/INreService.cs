@@ -8,5 +8,7 @@ public interface INreService
 {
     Task<IReadOnlyList<NreSourceViewModel>?> GetSourcesAsync();
     Task<IReadOnlyList<NreSourceProductionViewModel>?> GetProductionComparisonAsync();
+    Task<NreSourceHistoryViewModel?> GetSourceHistoryAsync(string slug);
+    Task<IReadOnlyList<NreInstallationViewModel>?> GetInstallationsAsync();
     Task<IReadOnlyList<NreMonthlyTrendViewModel>?> GetMonthlyTrendAsync();
 }

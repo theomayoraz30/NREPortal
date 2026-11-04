@@ -47,11 +47,20 @@
         }
     </div>
     <div class="col-md-7">
-        @* US-07: "Ajouter mon installation" button, US-05: map *@
+        @* US-07: "Ajouter mon installation" button *@
+        @if (!Model.ApiUnavailable)
+        {
+            <div id="nre-installations-map" class="nre-map" data-installations="@Model.InstallationsJson"></div>
+        }
     </div>
 </div>
 
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js"></script>
     <script src="~/js/nre-comparison-chart.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.css" />
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/leaflet-markercluster/leaflet.markercluster.js"></script>
+    <script src="~/js/nre-installations-map.js" asp-append-version="true"></script>
 }

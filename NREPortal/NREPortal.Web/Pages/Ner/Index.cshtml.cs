@@ -6,7 +6,7 @@ using NREPortal.Web.Services;
 namespace NREPortal.Web.Pages.Ner
 {
     // "Nouvelles énergies renouvelables" page: categories panel and comparison chart (US-04),
-    // map (US-05) and "Ajouter mon installation" button (US-07).
+    // installations map with info window (US-05, US-06) and "Ajouter mon installation" button (US-07).
     public class IndexModel : PageModel
     {
         private readonly INreService _nreService;
@@ -20,8 +20,13 @@ namespace NREPortal.Web.Pages.Ner
 
         public IReadOnlyList<NreSourceProductionViewModel> Comparison { get; private set; } = Array.Empty<NreSourceProductionViewModel>();
 
+        public IReadOnlyList<NreInstallationViewModel> Installations { get; private set; } = Array.Empty<NreInstallationViewModel>();
+
         // Comparison data in camelCase JSON, read by the bar chart script.
         public string ComparisonJson => JsonSerializer.Serialize(Comparison, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+        // Installations in camelCase JSON, read by the map script.
+        public string InstallationsJson => JsonSerializer.Serialize(Installations, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
         // True when the API could not be reached, so the page shows a message instead of failing.
         public bool ApiUnavailable { get; private set; }
@@ -30,7 +35,8 @@ namespace NREPortal.Web.Pages.Ner
         {
             var sources = await _nreService.GetSourcesAsync();
             var comparison = await _nreService.GetProductionComparisonAsync();
-            if (sources is null || comparison is null)
+            var installations = await _nreService.GetInstallationsAsync();
+            if (sources is null || comparison is null || installations is null)
             {
                 ApiUnavailable = true;
                 return;
@@ -38,6 +44,7 @@ namespace NREPortal.Web.Pages.Ner
 
             Sources = sources;
             Comparison = comparison;
+            Installations = installations;
         }
     }
 }

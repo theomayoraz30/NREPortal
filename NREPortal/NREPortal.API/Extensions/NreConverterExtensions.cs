@@ -21,6 +21,34 @@ public static class NreConverterExtensions
         ProductionKwh = productionKwh
     };
 
+    public static NreMonthlyProductionDTO ToNreMonthlyProductionDTO(this NreProduction production) => new()
+    {
+        Month = production.Month,
+        ProductionKwh = production.ProductionKwh
+    };
+
+    public static NreSourceHistoryDTO ToNreSourceHistoryDTO(this NreSource source) => new()
+    {
+        Slug = source.Slug,
+        Name = source.Name,
+        Production = source.Productions
+            .OrderBy(p => p.Month)
+            .Select(p => p.ToNreMonthlyProductionDTO())
+            .ToList()
+    };
+
+    // The NreSource of the installation must be loaded.
+    public static NreInstallationDTO ToNreInstallationDTO(this NreInstallation installation) => new()
+    {
+        Name = installation.Name,
+        Latitude = installation.Latitude,
+        Longitude = installation.Longitude,
+        SourceSlug = installation.NreSource.Slug,
+        SourceName = installation.NreSource.Name,
+        Description = installation.Description,
+        LastUpdate = installation.LastUpdate
+    };
+
     // The database only stores energy, so the power is the average over the month:
     // kWh divided by the number of hours in that month.
     public static NreMonthlyTrendDTO ToNreMonthlyTrendDTO(this DateOnly month, double productionKwh) => new()

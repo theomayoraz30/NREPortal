@@ -22,6 +22,123 @@ namespace NREPortal.DAL.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("NREPortal.DAL.Entities.NreInstallation", b =>
+                {
+                    b.Property<int>("NreInstallationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NreInstallationId"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("LastUpdate")
+                        .HasColumnType("date");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NreSourceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("NreInstallationId");
+
+                    b.HasIndex("NreSourceId");
+
+                    b.ToTable("NreInstallations");
+
+                    b.HasData(
+                        new
+                        {
+                            NreInstallationId = 1,
+                            Description = "Panneaux monocristallins intégrés à la toiture d'une école.",
+                            LastUpdate = new DateOnly(2026, 9, 15),
+                            Latitude = 46.2331,
+                            Longitude = 7.3605999999999998,
+                            Name = "Toiture école primaire",
+                            NreSourceId = 1
+                        },
+                        new
+                        {
+                            NreInstallationId = 2,
+                            Description = "Installation privée de 12 kWc orientée plein sud.",
+                            LastUpdate = new DateOnly(2026, 10, 20),
+                            Latitude = 46.101999999999997,
+                            Longitude = 7.0735000000000001,
+                            Name = "Villa familiale",
+                            NreSourceId = 1
+                        },
+                        new
+                        {
+                            NreInstallationId = 3,
+                            Description = "Turbine installée sur la conduite d'eau potable communale.",
+                            LastUpdate = new DateOnly(2026, 6, 30),
+                            Latitude = 46.311,
+                            Longitude = 7.9889999999999999,
+                            Name = "Turbinage eau potable",
+                            NreSourceId = 2
+                        },
+                        new
+                        {
+                            NreInstallationId = 4,
+                            Description = "Roue à aubes modernisée raccordée au réseau.",
+                            LastUpdate = new DateOnly(2026, 5, 18),
+                            Latitude = 46.255000000000003,
+                            Longitude = 6.9541000000000004,
+                            Name = "Ancien moulin rénové",
+                            NreSourceId = 2
+                        },
+                        new
+                        {
+                            NreInstallationId = 5,
+                            Description = "Grande éolienne profitant du vent de la vallée du Rhône.",
+                            LastUpdate = new DateOnly(2026, 10, 5),
+                            Latitude = 46.115000000000002,
+                            Longitude = 7.1349999999999998,
+                            Name = "Éolienne de plaine",
+                            NreSourceId = 3
+                        },
+                        new
+                        {
+                            NreInstallationId = 6,
+                            Description = "Éoliennes adaptées aux conditions de haute montagne.",
+                            LastUpdate = new DateOnly(2026, 4, 22),
+                            Latitude = 46.457000000000001,
+                            Longitude = 8.3770000000000007,
+                            Name = "Parc éolien d'altitude",
+                            NreSourceId = 3
+                        },
+                        new
+                        {
+                            NreInstallationId = 7,
+                            Description = "Méthanisation du fumier et des déchets verts de l'exploitation.",
+                            LastUpdate = new DateOnly(2026, 9, 28),
+                            Latitude = 46.219999999999999,
+                            Longitude = 7.2999999999999998,
+                            Name = "Ferme biogaz",
+                            NreSourceId = 4
+                        },
+                        new
+                        {
+                            NreInstallationId = 8,
+                            Description = "Valorisation du biogaz issu du traitement des boues.",
+                            LastUpdate = new DateOnly(2026, 3, 9),
+                            Latitude = 46.295000000000002,
+                            Longitude = 7.8799999999999999,
+                            Name = "Station d'épuration",
+                            NreSourceId = 4
+                        });
+                });
+
             modelBuilder.Entity("NREPortal.DAL.Entities.NreProduction", b =>
                 {
                     b.Property<int>("NreProductionId")
@@ -442,6 +559,17 @@ namespace NREPortal.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NREPortal.DAL.Entities.NreInstallation", b =>
+                {
+                    b.HasOne("NREPortal.DAL.Entities.NreSource", "NreSource")
+                        .WithMany("Installations")
+                        .HasForeignKey("NreSourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("NreSource");
+                });
+
             modelBuilder.Entity("NREPortal.DAL.Entities.NreProduction", b =>
                 {
                     b.HasOne("NREPortal.DAL.Entities.NreSource", "NreSource")
@@ -455,6 +583,8 @@ namespace NREPortal.DAL.Migrations
 
             modelBuilder.Entity("NREPortal.DAL.Entities.NreSource", b =>
                 {
+                    b.Navigation("Installations");
+
                     b.Navigation("Productions");
                 });
 #pragma warning restore 612, 618
