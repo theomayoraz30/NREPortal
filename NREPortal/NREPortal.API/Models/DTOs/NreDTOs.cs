@@ -52,3 +52,12 @@ public class NreMonthlyTrendDTO
     public double ProductionKwh { get; set; }
     public double PowerKw { get; set; }
 }
+
+// Share of one category (NRE total, run-of-river hydro, storage hydro) in the canton's production,
+// used by the homepage pie chart.
+public class ProductionShareDTO
+{
+    public string Name { get; set; } = string.Empty;
+    public double ProductionKwh { get; set; }
+    public double SharePercent { get; set; }
+}

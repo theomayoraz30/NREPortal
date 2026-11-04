@@ -11,4 +11,5 @@ public interface INreService
     Task<NreSourceHistoryViewModel?> GetSourceHistoryAsync(string slug);
     Task<IReadOnlyList<NreInstallationViewModel>?> GetInstallationsAsync();
     Task<IReadOnlyList<NreMonthlyTrendViewModel>?> GetMonthlyTrendAsync();
+    Task<IReadOnlyList<ProductionShareViewModel>?> GetProductionBreakdownAsync();
 }

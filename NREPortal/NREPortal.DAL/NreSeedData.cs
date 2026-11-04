@@ -38,6 +38,14 @@ public static class NreSeedData
             Description = "Valorisation du biogaz issu du traitement des boues.", LastUpdate = new DateOnly(2026, 3, 9) }
     };
 
+    // Fictitious kWh of 2025 for the large hydro categories, so the NRE total stays a small slice
+    // of the canton's production like in the wireframe.
+    public static readonly EnergyCategory[] EnergyCategories =
+    {
+        new() { EnergyCategoryId = 1, Name = "Hydraulique au fil de l'eau", YearlyProductionKwh = 85_000_000 },
+        new() { EnergyCategoryId = 2, Name = "Hydraulique à accumulation", YearlyProductionKwh = 130_000_000 }
+    };
+
     private const int SeededYear = 2025;
 
     private static NreProduction[] BuildProductions()

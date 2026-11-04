@@ -57,4 +57,11 @@ public static class NreConverterExtensions
         ProductionKwh = productionKwh,
         PowerKw = productionKwh / (DateTime.DaysInMonth(month.Year, month.Month) * 24)
     };
+
+    public static ProductionShareDTO ToProductionShareDTO(string name, double productionKwh, double totalKwh) => new()
+    {
+        Name = name,
+        ProductionKwh = productionKwh,
+        SharePercent = productionKwh / totalKwh * 100
+    };
 }

@@ -44,4 +44,10 @@ public class NreController : ControllerBase
     [HttpGet("trend")]
     public async Task<IActionResult> GetMonthlyTrend()
         => Ok(await _nreService.GetMonthlyTrendAsync());
+
+    // Share of the NRE total and of each large hydro category in the canton's production,
+    // used by the homepage pie chart.
+    [HttpGet("breakdown")]
+    public async Task<IActionResult> GetProductionBreakdown()
+        => Ok(await _nreService.GetProductionBreakdownAsync());
 }
