@@ -20,4 +20,13 @@ public static class NreConverterExtensions
         Name = source.Name,
         ProductionKwh = productionKwh
     };
+
+    // The database only stores energy, so the power is the average over the month:
+    // kWh divided by the number of hours in that month.
+    public static NreMonthlyTrendDTO ToNreMonthlyTrendDTO(this DateOnly month, double productionKwh) => new()
+    {
+        Month = month,
+        ProductionKwh = productionKwh,
+        PowerKw = productionKwh / (DateTime.DaysInMonth(month.Year, month.Month) * 24)
+    };
 }

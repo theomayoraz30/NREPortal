@@ -24,4 +24,9 @@ public class NreController : ControllerBase
     [HttpGet("comparison")]
     public async Task<IActionResult> GetComparison()
         => Ok(await _nreService.GetProductionComparisonAsync());
+
+    // Monthly production [kWh] and power [kW] of the canton, used by the homepage trend charts.
+    [HttpGet("trend")]
+    public async Task<IActionResult> GetMonthlyTrend()
+        => Ok(await _nreService.GetMonthlyTrendAsync());
 }

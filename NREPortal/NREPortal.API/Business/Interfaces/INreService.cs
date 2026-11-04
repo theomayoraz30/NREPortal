@@ -7,4 +7,5 @@ public interface INreService
 {
     Task<IReadOnlyList<NreSourceDTO>> GetSourcesAsync();
     Task<IReadOnlyList<NreSourceProductionDTO>> GetProductionComparisonAsync();
+    Task<IReadOnlyList<NreMonthlyTrendDTO>> GetMonthlyTrendAsync();
 }

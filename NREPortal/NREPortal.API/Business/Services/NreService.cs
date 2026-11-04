@@ -37,4 +37,17 @@ public class NreService : INreService
 
         return totals.Select(t => t.Source.ToNreSourceProductionDTO(t.TotalKwh)).ToList();
     }
+
+    public async Task<IReadOnlyList<NreMonthlyTrendDTO>> GetMonthlyTrendAsync()
+    {
+        // The canton total of each month is computed by SQL Server, all sources together.
+        var totals = await _context.NreProductions
+            .AsNoTracking()
+            .GroupBy(p => p.Month)
+            .OrderBy(g => g.Key)
+            .Select(g => new { Month = g.Key, TotalKwh = g.Sum(p => p.ProductionKwh) })
+            .ToListAsync();
+
+        return totals.Select(t => t.Month.ToNreMonthlyTrendDTO(t.TotalKwh)).ToList();
+    }
 }

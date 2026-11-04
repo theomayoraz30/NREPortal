@@ -15,3 +15,12 @@ public class NreSourceProductionDTO
     public string Name { get; set; } = string.Empty;
     public double ProductionKwh { get; set; }
 }
+
+// Production [kWh] and average power [kW] of all NRE sources for one month, used by the homepage trend charts.
+public class NreMonthlyTrendDTO
+{
+    // First day of the month.
+    public DateOnly Month { get; set; }
+    public double ProductionKwh { get; set; }
+    public double PowerKw { get; set; }
+}
