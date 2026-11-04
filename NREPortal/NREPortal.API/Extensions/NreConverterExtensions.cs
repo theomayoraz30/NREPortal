@@ -21,6 +21,22 @@ public static class NreConverterExtensions
         ProductionKwh = productionKwh
     };
 
+    public static NreMonthlyProductionDTO ToNreMonthlyProductionDTO(this NreProduction production) => new()
+    {
+        Month = production.Month,
+        ProductionKwh = production.ProductionKwh
+    };
+
+    public static NreSourceHistoryDTO ToNreSourceHistoryDTO(this NreSource source) => new()
+    {
+        Slug = source.Slug,
+        Name = source.Name,
+        Production = source.Productions
+            .OrderBy(p => p.Month)
+            .Select(p => p.ToNreMonthlyProductionDTO())
+            .ToList()
+    };
+
     // The NreSource of the installation must be loaded.
     public static NreInstallationDTO ToNreInstallationDTO(this NreInstallation installation) => new()
     {
