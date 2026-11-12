@@ -49,9 +49,10 @@
         @{ RadioGroup("PvCellType", "Type de cellules PV", Model.Installation.PvCellType); }
     </div>
 
-    <div class="d-flex justify-content-between mt-4">
-        <a asp-page="/Installation/Location" class="btn btn-outline-dark btn-lg" aria-label="Étape précédente">&larr; Précédent</a>
+    @* "Next" comes first in the markup so the Enter key submits it; flex-row-reverse still shows it on the right. *@
+    <div class="d-flex flex-row-reverse justify-content-between mt-4">
         <button type="submit" class="btn btn-outline-dark btn-lg" aria-label="Étape suivante">Suivant &rarr;</button>
+        <button type="submit" asp-page-handler="Previous" class="btn btn-outline-dark btn-lg" aria-label="Étape précédente">&larr; Précédent</button>
     </div>
 </form>
 

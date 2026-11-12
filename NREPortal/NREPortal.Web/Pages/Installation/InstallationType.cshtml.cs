@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using NREPortal.Web.Models;
+using NREPortal.Web.Services;
 
 namespace NREPortal.Web.Pages.Installation
 {
@@ -13,6 +14,8 @@ namespace NREPortal.Web.Pages.Installation
 
         public void OnGet()
         {
+            // Show the choices already made when the owner comes back to this step.
+            Installation = HttpContext.Session.GetRegistrationDraft().InstallationType ?? new RegistrationInstallationType();
         }
 
         public IActionResult OnPost()
@@ -23,7 +26,34 @@ namespace NREPortal.Web.Pages.Installation
             TryValidateModel(Installation, nameof(Installation));
 
             // A missing choice keeps the owner on this step with a message.
-            return Page();
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+            SaveInDraft();
+            return RedirectToPage("/Installation/Orientation");
+        }
+
+        // "Previous" keeps the choices made so far, even incomplete, without validating them.
+        public IActionResult OnPostPrevious()
+        {
+            SaveInDraft();
+            return RedirectToPage("/Installation/Location");
+        }
+
+        private void SaveInDraft()
+        {
+            // The PV characteristics only belong to a solar installation.
+            if (Installation.EnergyType != EnergyType.Solar)
+            {
+                Installation.IntegrationType = null;
+                Installation.PvCellType = null;
+            }
+
+            var draft = HttpContext.Session.GetRegistrationDraft();
+            draft.InstallationType = Installation;
+            HttpContext.Session.SetRegistrationDraft(draft);
         }
     }
 }
