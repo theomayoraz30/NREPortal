@@ -1,0 +1,55 @@
+@page "/installation/location"
+@model NREPortal.Web.Pages.Installation.LocationModel
+@{
+    Layout = "_WizardLayout";
+    ViewData["WizardStep"] = RegistrationStep.Location;
+}
+
+<form method="post" novalidate>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-1">Veuillez corriger les champs suivants :</p>
+            <ul class="mb-0">
+                @* Listed in the same order as the form fields. *@
+                @foreach (var field in new[] { "Location.Street", "Location.Number", "Location.PostalCode", "Location.City" })
+                {
+                    if (ViewData.ModelState.TryGetValue(field, out var entry))
+                    {
+                        foreach (var error in entry.Errors)
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    }
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Location.Street" class="form-label"></label>
+            <input asp-for="Location.Street" class="form-control" autocomplete="address-line1" />
+            <span asp-validation-for="Location.Street" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Location.Number" class="form-label"></label>
+            <input asp-for="Location.Number" class="form-control" />
+            <span asp-validation-for="Location.Number" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Location.PostalCode" class="form-label"></label>
+            <input asp-for="Location.PostalCode" class="form-control" inputmode="numeric" maxlength="4" autocomplete="postal-code" />
+            <span asp-validation-for="Location.PostalCode" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Location.City" class="form-label"></label>
+            <input asp-for="Location.City" class="form-control" autocomplete="address-level2" />
+            <span asp-validation-for="Location.City" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <button type="submit" class="btn btn-outline-dark btn-lg" aria-label="Étape suivante">Suivant &rarr;</button>
+    </div>
+</form>
