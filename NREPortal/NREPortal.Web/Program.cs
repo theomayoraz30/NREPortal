@@ -7,6 +7,13 @@ builder.Services.AddRazorPages();
 // Typed HttpClient registrations keep all API calls behind small service
 // interfaces instead of letting pages build raw HTTP requests.
 builder.Services.AddHttpClient<INreService, NreService>();
+// The registration wizard keeps the owner's answers in the session between steps.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
@@ -24,6 +31,8 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
+
+app.UseSession();
 
 app.MapRazorPages();
 

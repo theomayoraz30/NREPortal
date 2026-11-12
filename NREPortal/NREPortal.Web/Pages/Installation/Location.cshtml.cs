@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using NREPortal.Web.Models;
+using NREPortal.Web.Services;
 
 namespace NREPortal.Web.Pages.Installation
 {
@@ -12,12 +13,23 @@ namespace NREPortal.Web.Pages.Installation
 
         public void OnGet()
         {
+            // Show the address already entered when the owner comes back to this step.
+            Location = HttpContext.Session.GetRegistrationDraft().Location ?? new RegistrationLocation();
         }
 
         public IActionResult OnPost()
         {
             // A missing or invalid field keeps the owner on this step with a message for each field.
-            return Page();
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+            var draft = HttpContext.Session.GetRegistrationDraft();
+            draft.Location = Location;
+            HttpContext.Session.SetRegistrationDraft(draft);
+
+            return RedirectToPage("/Installation/InstallationType");
         }
     }
 }
