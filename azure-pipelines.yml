@@ -17,10 +17,10 @@ stages:
   - job: BuildAndTest
     steps:
     - task: UseDotNet@2
-      displayName: 'Installer .NET 8 SDK'
+      displayName: 'Installer .NET 10 SDK'
       inputs:
         packageType: 'sdk'
-        version: '8.0.x'
+        version: '10.0.x'
 
     - task: DotNetCoreCLI@2
       displayName: 'Restore NuGet'
