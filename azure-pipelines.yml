@@ -96,3 +96,19 @@ stages:
               appType: 'webAppLinux'
               appName: 'devopsProjet-web'
               package: '$(Pipeline.Workspace)/NREPortal-Drop/web/*.zip'
+
+          - task: AzureCLI@2
+            displayName: 'Vérifier la santé et stopper si crash (économie quota F1)'
+            inputs:
+              azureSubscription: 'devopsProjet'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                sleep 15
+                STATUS_API=$(curl -s -o /dev/null -w "%{http_code}" https://devopsprojet-fahrbjeyhrf9bucf.francecentral-01.azurewebsites.net || echo "000")
+                if [ "$STATUS_API" -ge 500 ] || [ "$STATUS_API" -eq 000 ]; then
+                  echo "##vso[task.logissue type=warning]L'API crashe au démarrage (HTTP $STATUS_API)."
+                  az webapp stop --name devopsProjet --resource-group ProjetDevops
+                  az webapp stop --name devopsProjet-web --resource-group ProjetDevops
+                  exit 1
+                fi
