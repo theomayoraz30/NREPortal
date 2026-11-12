@@ -16,21 +16,18 @@ stages:
   jobs:
   - job: BuildAndTest
     steps:
-    # 1. Installer le SDK .NET 8.0
     - task: UseDotNet@2
       displayName: 'Installer .NET 8 SDK'
       inputs:
         packageType: 'sdk'
         version: '8.0.x'
 
-    # 2. Restaurer les packages NuGet de la solution
     - task: DotNetCoreCLI@2
       displayName: 'Restore NuGet'
       inputs:
         command: 'restore'
         projects: '**/*.sln'
 
-    # 3. Compiler toute la solution
     - task: DotNetCoreCLI@2
       displayName: 'Build Solution'
       inputs:
@@ -38,7 +35,6 @@ stages:
         projects: '**/*.sln'
         arguments: '--configuration $(buildConfiguration) --no-restore'
 
-    # 4. Exécuter les projets de tests (API.Tests et DAL.Tests)
     - task: DotNetCoreCLI@2
       displayName: 'Exécuter les tests'
       inputs:
@@ -46,7 +42,6 @@ stages:
         projects: '**/*Tests.csproj'
         arguments: '--configuration $(buildConfiguration) --no-build'
 
-    # 5. Générer le fichier prêt à déployer pour l'API
     - task: DotNetCoreCLI@2
       displayName: 'Publish NREPortal.API'
       inputs:
@@ -56,7 +51,6 @@ stages:
         arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/api'
         zipAfterPublish: true
 
-    # 6. Générer le fichier prêt à déployer pour le Web
     - task: DotNetCoreCLI@2
       displayName: 'Publish NREPortal.Web'
       inputs:
@@ -66,7 +60,6 @@ stages:
         arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web'
         zipAfterPublish: true
 
-    # 7. Publier les fichiers générés (Artefacts)
     - task: PublishPipelineArtifact@1
       displayName: 'Publier les artefacts'
       inputs:
@@ -75,10 +68,10 @@ stages:
         publishLocation: 'pipeline'
 
 # ==========================================
-# STAGE 2 : CD (Déploiement des fichiers)
+# STAGE 2 : CD (Déploiement sur Azure)
 # ==========================================
 - stage: Deploy
-  displayName: 'Déploiement'
+  displayName: 'Déploiement sur Azure'
   dependsOn: Build
   condition: succeeded()
   jobs:
@@ -88,12 +81,10 @@ stages:
       runOnce:
         deploy:
           steps:
-          # Exemple pour déployer sur Azure App Service (Web App)
-          # Remplacez 'Votre-Connexion-Azure' et les noms des App Services
           - task: AzureWebApp@1
             displayName: 'Déployer NREPortal.API'
             inputs:
-              azureSubscription: 'Votre-Connexion-Azure'
+              azureSubscription: 'devopsProjet'
               appType: 'webAppLinux'
               appName: 'nom-de-votre-api-azure'
               package: '$(Pipeline.Workspace)/NREPortal-Drop/api/*.zip'
@@ -101,7 +92,7 @@ stages:
           - task: AzureWebApp@1
             displayName: 'Déployer NREPortal.Web'
             inputs:
-              azureSubscription: 'Votre-Connexion-Azure'
+              azureSubscription: 'devopsProjet'
               appType: 'webAppLinux'
               appName: 'nom-de-votre-web-azure'
               package: '$(Pipeline.Workspace)/NREPortal-Drop/web/*.zip'
