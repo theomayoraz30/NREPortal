@@ -5,4 +5,6 @@ namespace NREPortal.Web.Models;
 public class RegistrationDraft
 {
     public RegistrationLocation? Location { get; set; }
+
+    public RegistrationInstallationType? InstallationType { get; set; }
 }
