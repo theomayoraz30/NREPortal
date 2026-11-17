@@ -4,6 +4,8 @@ namespace NREPortal.Web.Models;
 public class PrivateInstallationViewModel
 {
     public int Id { get; set; }
+    // 7-digit number the owner keeps as proof of the registration (US-40).
+    public string RegistrationNumber { get; set; } = string.Empty;
     public string EnergyType { get; set; } = string.Empty;
     public double SurfaceM2 { get; set; }
     // Null when the installation is not solar.
