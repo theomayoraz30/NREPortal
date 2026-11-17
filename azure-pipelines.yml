@@ -20,7 +20,7 @@ pool:
 variables:
   buildConfiguration: 'Release'
   # Azure resources the CD stage deploys to (App Service plan B1, Norway East).
-  azureSubscription: 'azure-adrien'
+  azureSubscription: 'azure-connection'
   apiAppName: 'NREPortalProd-API'
   webAppName: 'NREPortalProd-Web'
   apiUrl: 'https://nreportalprod-api-gbhjapdahcbag8ej.norwayeast-01.azurewebsites.net'
