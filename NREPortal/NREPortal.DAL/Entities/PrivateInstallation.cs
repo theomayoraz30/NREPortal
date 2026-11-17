@@ -5,6 +5,10 @@ public class PrivateInstallation
 {
     public int PrivateInstallationId { get; set; }
 
+    // 7-digit number given to the owner as proof of the registration (US-40).
+    // Nullable so installations saved before US-40 keep working.
+    public string? RegistrationNumber { get; set; }
+
     // Address of the installation ("Localisation" step).
     public string Street { get; set; } = string.Empty;
     public string Number { get; set; } = string.Empty;
