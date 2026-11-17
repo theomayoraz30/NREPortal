@@ -19,16 +19,12 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  # Azure resources the CD stage deploys to (App Service plan B1, Norway East).
-  azureSubscription: 'azure-connection'
-  apiAppName: 'NREPortalProd-API'
-  webAppName: 'NREPortalProd-Web'
-  apiUrl: 'https://nreportalprod-api-gbhjapdahcbag8ej.norwayeast-01.azurewebsites.net'
-  webUrl: 'https://nreportalprod-web-f8eqancnfqf2fsc4.norwayeast-01.azurewebsites.net'
 
 stages:
 # ==========================================
-# STAGE 1 : CI (Build, Tests & Artefacts)
+# CI (Build, Tests & Artefacts)
+# The CD (deployment to Azure) is done by the classic release pipeline
+# "Releases" in Azure DevOps, triggered by every successful build of main.
 # ==========================================
 - stage: Build
   displayName: 'Build et génération des fichiers'
@@ -80,7 +76,7 @@ stages:
         zipAfterPublish: true
 
     # EF Core migration bundle: a self-contained executable that applies the pending migrations.
-    # It is built here (CI) and run against the Azure SQL database in the Deploy stage (CD).
+    # It is built here (CI) and run against the Azure SQL database by the classic release pipeline (CD).
     - script: dotnet tool install --global dotnet-ef --version 10.0.8
       displayName: 'Installer dotnet-ef'
 
@@ -99,66 +95,3 @@ stages:
         targetPath: '$(Build.ArtifactStagingDirectory)'
         artifact: 'NREPortal-Drop'
         publishLocation: 'pipeline'
-
-# ==========================================
-# STAGE 2 : CD (Déploiement sur Azure) - main uniquement
-# ==========================================
-- stage: Deploy
-  displayName: 'Déploiement sur Azure'
-  dependsOn: Build
-  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-  jobs:
-  - deployment: DeployApps
-    environment: 'Production'
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          # Applies only the migrations missing in the database, so running it on every deployment is safe.
-          # DbConnectionString is a secret variable defined in the pipeline settings, never in this file.
-          - script: |
-              # An undefined variable is not replaced and stays as the text "$(DbConnectionString)".
-              if [ -z "$DB_CONNECTION" ] || [[ "$DB_CONNECTION" == '$('* ]]; then
-                echo "##vso[task.logissue type=error]La variable secrète DbConnectionString n'est pas définie dans le pipeline."
-                exit 1
-              fi
-              chmod +x "$(Pipeline.Workspace)/NREPortal-Drop/migrations/efbundle"
-              "$(Pipeline.Workspace)/NREPortal-Drop/migrations/efbundle" --connection "$DB_CONNECTION"
-            displayName: 'Appliquer les migrations sur Azure SQL'
-            env:
-              DB_CONNECTION: $(DbConnectionString)
-
-          - task: AzureWebApp@1
-            displayName: 'Déployer NREPortal.API'
-            inputs:
-              azureSubscription: '$(azureSubscription)'
-              appType: 'webAppLinux'
-              appName: '$(apiAppName)'
-              package: '$(Pipeline.Workspace)/NREPortal-Drop/api/*.zip'
-
-          - task: AzureWebApp@1
-            displayName: 'Déployer NREPortal.Web'
-            inputs:
-              azureSubscription: '$(azureSubscription)'
-              appType: 'webAppLinux'
-              appName: '$(webAppName)'
-              package: '$(Pipeline.Workspace)/NREPortal-Drop/web/*.zip'
-
-          # The API route also reads the database, so a 200 means API + database work.
-          # A few tries give the apps time to restart after the deployment.
-          - task: Bash@3
-            displayName: "Vérifier que l'API et le Web répondent"
-            inputs:
-              targetType: 'inline'
-              script: |
-                check() {
-                  for i in $(seq 1 8); do
-                    STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$2" || echo "000")
-                    echo "$1 - try $i: HTTP $STATUS"
-                    [ "$STATUS" = "200" ] && return 0
-                    sleep 15
-                  done
-                  echo "##vso[task.logissue type=error]$1 ne répond pas (HTTP $STATUS) : $2"
-                  return 1
-                }
-                check "API" "$(apiUrl)/api/ner/sources" && check "Web" "$(webUrl)/"
