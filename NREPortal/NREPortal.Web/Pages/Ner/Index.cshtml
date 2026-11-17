@@ -18,6 +18,14 @@
 
 <partial name="_Breadcrumb" model="breadcrumb" />
 
+@* Starts the registration wizard (US-31); placed at the top so it is visible without scrolling, even when the API is unavailable. *@
+<div class="d-flex justify-content-end mb-3">
+    <a class="nre-tile nre-tile-inline" asp-page="/Installation/Location">
+        <span>Ajouter mon installation</span>
+        <img src="~/img/add-installation.svg" alt="" />
+    </a>
+</div>
+
 <div class="row">
     <div class="col-md-5">
         @if (Model.ApiUnavailable)
