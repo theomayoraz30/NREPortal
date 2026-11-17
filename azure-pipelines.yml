@@ -1,0 +1,127 @@
+# Build number with the date and the run of the day, e.g. 20261117.1 (as in the course pipeline).
+name: $(date:yyyyMMdd)$(rev:.r)
+
+trigger:
+- main
+- develop
+
+# Nightly build on main, Monday to Friday at 02:00 UTC (as in the course pipeline).
+# Only runs when main changed since the last successful scheduled run.
+schedules:
+- cron: '0 2 * * 1-5'
+  displayName: 'Nightly build (main)'
+  branches:
+    include:
+    - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+stages:
+# ==========================================
+# STAGE 1 : CI (Build, Tests & Artefacts)
+# ==========================================
+- stage: Build
+  displayName: 'Build et génération des fichiers'
+  jobs:
+  - job: BuildAndTest
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Installer .NET 10 SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '10.0.x'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore NuGet'
+      inputs:
+        command: 'restore'
+        projects: '**/*.sln'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Build Solution'
+      inputs:
+        command: 'build'
+        projects: '**/*.sln'
+        arguments: '--configuration $(buildConfiguration) --no-restore'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Exécuter les tests'
+      inputs:
+        command: 'test'
+        projects: '**/*Tests.csproj'
+        arguments: '--configuration $(buildConfiguration) --no-build'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Publish NREPortal.API'
+      inputs:
+        command: 'publish'
+        publishWebProjects: false
+        projects: '**/NREPortal.API.csproj'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/api'
+        zipAfterPublish: true
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Publish NREPortal.Web'
+      inputs:
+        command: 'publish'
+        publishWebProjects: false
+        projects: '**/NREPortal.Web.csproj'
+        arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web'
+        zipAfterPublish: true
+
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publier les artefacts'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifact: 'NREPortal-Drop'
+        publishLocation: 'pipeline'
+
+# ==========================================
+# STAGE 2 : CD (Déploiement sur Azure) - main uniquement
+# ==========================================
+- stage: Deploy
+  displayName: 'Déploiement sur Azure'
+  dependsOn: Build
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - deployment: DeployApps
+    environment: 'Production'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            displayName: 'Déployer NREPortal.API'
+            inputs:
+              azureSubscription: 'devopsProjet'
+              appType: 'webAppLinux'
+              appName: 'devopsProjet'
+              package: '$(Pipeline.Workspace)/NREPortal-Drop/api/*.zip'
+
+          - task: AzureWebApp@1
+            displayName: 'Déployer NREPortal.Web'
+            inputs:
+              azureSubscription: 'devopsProjet'
+              appType: 'webAppLinux'
+              appName: 'devopsProjet-web'
+              package: '$(Pipeline.Workspace)/NREPortal-Drop/web/*.zip'
+
+          - task: AzureCLI@2
+            displayName: 'Vérifier la santé et stopper si crash (économie quota F1)'
+            inputs:
+              azureSubscription: 'devopsProjet'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                sleep 15
+                STATUS_API=$(curl -s -o /dev/null -w "%{http_code}" https://devopsprojet-fahrbjeyhrf9bucf.francecentral-01.azurewebsites.net || echo "000")
+                if [ "$STATUS_API" -ge 500 ] || [ "$STATUS_API" -eq 000 ]; then
+                  echo "##vso[task.logissue type=warning]L'API crashe au démarrage (HTTP $STATUS_API)."
+                  az webapp stop --name devopsProjet --resource-group ProjetDevops
+                  az webapp stop --name devopsProjet-web --resource-group ProjetDevops
+                  exit 1
+                fi

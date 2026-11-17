@@ -17,6 +17,35 @@ public static class NreSeedData
     // Fictitious kWh for each month of 2025: a yearly figure spread with a seasonal profile per source.
     public static readonly NreProduction[] Productions = BuildProductions();
 
+    // Fictitious installations, two per source, placed in real localities of Valais.
+    public static readonly NreInstallation[] Installations =
+    {
+        new() { NreInstallationId = 1, NreSourceId = 1, Name = "Toiture école primaire", Latitude = 46.2331, Longitude = 7.3606,
+            Description = "Panneaux monocristallins intégrés à la toiture d'une école.", LastUpdate = new DateOnly(2026, 9, 15) },
+        new() { NreInstallationId = 2, NreSourceId = 1, Name = "Villa familiale", Latitude = 46.1020, Longitude = 7.0735,
+            Description = "Installation privée de 12 kWc orientée plein sud.", LastUpdate = new DateOnly(2026, 10, 20) },
+        new() { NreInstallationId = 3, NreSourceId = 2, Name = "Turbinage eau potable", Latitude = 46.3110, Longitude = 7.9890,
+            Description = "Turbine installée sur la conduite d'eau potable communale.", LastUpdate = new DateOnly(2026, 6, 30) },
+        new() { NreInstallationId = 4, NreSourceId = 2, Name = "Ancien moulin rénové", Latitude = 46.2550, Longitude = 6.9541,
+            Description = "Roue à aubes modernisée raccordée au réseau.", LastUpdate = new DateOnly(2026, 5, 18) },
+        new() { NreInstallationId = 5, NreSourceId = 3, Name = "Éolienne de plaine", Latitude = 46.1150, Longitude = 7.1350,
+            Description = "Grande éolienne profitant du vent de la vallée du Rhône.", LastUpdate = new DateOnly(2026, 10, 5) },
+        new() { NreInstallationId = 6, NreSourceId = 3, Name = "Parc éolien d'altitude", Latitude = 46.4570, Longitude = 8.3770,
+            Description = "Éoliennes adaptées aux conditions de haute montagne.", LastUpdate = new DateOnly(2026, 4, 22) },
+        new() { NreInstallationId = 7, NreSourceId = 4, Name = "Ferme biogaz", Latitude = 46.2200, Longitude = 7.3000,
+            Description = "Méthanisation du fumier et des déchets verts de l'exploitation.", LastUpdate = new DateOnly(2026, 9, 28) },
+        new() { NreInstallationId = 8, NreSourceId = 4, Name = "Station d'épuration", Latitude = 46.2950, Longitude = 7.8800,
+            Description = "Valorisation du biogaz issu du traitement des boues.", LastUpdate = new DateOnly(2026, 3, 9) }
+    };
+
+    // Fictitious kWh of 2025 for the large hydro categories, so the NRE total stays a small slice
+    // of the canton's production like in the wireframe.
+    public static readonly EnergyCategory[] EnergyCategories =
+    {
+        new() { EnergyCategoryId = 1, Name = "Hydraulique au fil de l'eau", YearlyProductionKwh = 85_000_000 },
+        new() { EnergyCategoryId = 2, Name = "Hydraulique à accumulation", YearlyProductionKwh = 130_000_000 }
+    };
+
     private const int SeededYear = 2025;
 
     private static NreProduction[] BuildProductions()
