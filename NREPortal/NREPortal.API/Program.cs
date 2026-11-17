@@ -15,6 +15,8 @@ builder.Services.AddDbContext<NREPortalContext>(options =>
 // Business services are registered behind interfaces so controllers only
 // coordinate HTTP concerns.
 builder.Services.AddScoped<INreService, NreService>();
+builder.Services.AddScoped<IPvProductionService, PvProductionService>();
+builder.Services.AddScoped<IPrivateInstallationService, PrivateInstallationService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

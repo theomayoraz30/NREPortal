@@ -1,0 +1,31 @@
+@page "/installation/confirmation"
+@model NREPortal.Web.Pages.Installation.ConfirmationModel
+@{
+    ViewData["Title"] = "Déclaration enregistrée";
+    var breadcrumb = new[]
+    {
+        new BreadcrumbItem("Home", "/"),
+        new BreadcrumbItem("Installation privée")
+    };
+}
+
+<h1 class="text-center">Saisie de mon installation privée</h1>
+
+<partial name="_Breadcrumb" model="breadcrumb" />
+
+<div class="alert alert-success" role="status">
+    <p class="mb-1 fw-semibold">Votre déclaration a bien été enregistrée.</p>
+    <ul class="mb-0">
+        <li>Surface : @Model.Installation.SurfaceM2.ToString("0.##") m²</li>
+        @if (Model.Installation.PowerKw is double powerKw)
+        {
+            <li>Puissance : @powerKw.ToString("0.##") kW</li>
+        }
+        @if (Model.Installation.YearlyProductionKwh is double productionKwh)
+        {
+            <li>Production annuelle estimée : @productionKwh.ToString("N0") kWh</li>
+        }
+    </ul>
+</div>
+
+<a asp-page="/Index" class="btn btn-outline-dark">Retour à l'accueil</a>
