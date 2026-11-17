@@ -7,4 +7,6 @@ public class RegistrationDraft
     public RegistrationLocation? Location { get; set; }
 
     public RegistrationInstallationType? InstallationType { get; set; }
+
+    public RegistrationOrientation? Orientation { get; set; }
 }
