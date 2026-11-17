@@ -16,6 +16,7 @@ builder.Services.AddDbContext<NREPortalContext>(options =>
 // coordinate HTTP concerns.
 builder.Services.AddScoped<INreService, NreService>();
 builder.Services.AddScoped<IPvProductionService, PvProductionService>();
+builder.Services.AddScoped<IRegistrationNumberService, RegistrationNumberService>();
 builder.Services.AddScoped<IPrivateInstallationService, PrivateInstallationService>();
 
 builder.Services.AddControllers();

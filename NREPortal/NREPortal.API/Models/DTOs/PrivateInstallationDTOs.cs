@@ -46,6 +46,8 @@ public class CreatePrivateInstallationDTO
 public class PrivateInstallationDTO
 {
     public int Id { get; set; }
+    // 7-digit number shown to the owner on the confirmation page.
+    public string RegistrationNumber { get; set; } = string.Empty;
     public string EnergyType { get; set; } = string.Empty;
     public double SurfaceM2 { get; set; }
     // Null when the installation is not solar.

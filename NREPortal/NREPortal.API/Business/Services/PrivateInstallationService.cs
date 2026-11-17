@@ -10,11 +10,14 @@ public class PrivateInstallationService : IPrivateInstallationService
 {
     private readonly NREPortalContext _context;
     private readonly IPvProductionService _pvProductionService;
+    private readonly IRegistrationNumberService _registrationNumberService;
 
-    public PrivateInstallationService(NREPortalContext context, IPvProductionService pvProductionService)
+    public PrivateInstallationService(NREPortalContext context, IPvProductionService pvProductionService,
+        IRegistrationNumberService registrationNumberService)
     {
         _context = context;
         _pvProductionService = pvProductionService;
+        _registrationNumberService = registrationNumberService;
     }
 
     public async Task<PrivateInstallationDTO> CreateAsync(CreatePrivateInstallationDTO declaration)
@@ -32,6 +35,8 @@ public class PrivateInstallationService : IPrivateInstallationService
         }
 
         var installation = declaration.ToPrivateInstallation(surfaceM2, powerKw, productionKwh);
+        // The owner keeps this number as proof of the registration.
+        installation.RegistrationNumber = await _registrationNumberService.GenerateUniqueAsync();
         _context.PrivateInstallations.Add(installation);
         await _context.SaveChangesAsync();
 
