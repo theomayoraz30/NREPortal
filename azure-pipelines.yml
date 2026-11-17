@@ -19,6 +19,12 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
+  # Azure resources the CD stage deploys to (App Service plan B1, Norway East).
+  azureSubscription: 'azure-adrien'
+  apiAppName: 'NREPortalProd-API'
+  webAppName: 'NREPortalProd-Web'
+  apiUrl: 'https://nreportalprod-api-gbhjapdahcbag8ej.norwayeast-01.azurewebsites.net'
+  webUrl: 'https://nreportalprod-web-f8eqancnfqf2fsc4.norwayeast-01.azurewebsites.net'
 
 stages:
 # ==========================================
@@ -73,6 +79,20 @@ stages:
         arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web'
         zipAfterPublish: true
 
+    # EF Core migration bundle: a self-contained executable that applies the pending migrations.
+    # It is built here (CI) and run against the Azure SQL database in the Deploy stage (CD).
+    - script: dotnet tool install --global dotnet-ef --version 10.0.8
+      displayName: 'Installer dotnet-ef'
+
+    - script: >
+        dotnet ef migrations bundle
+        --project NREPortal/NREPortal.DAL
+        --startup-project NREPortal/NREPortal.API
+        --configuration $(buildConfiguration)
+        --self-contained -r linux-x64
+        --output $(Build.ArtifactStagingDirectory)/migrations/efbundle
+      displayName: 'Créer le bundle de migrations EF'
+
     - task: PublishPipelineArtifact@1
       displayName: 'Publier les artefacts'
       inputs:
@@ -94,34 +114,51 @@ stages:
       runOnce:
         deploy:
           steps:
+          # Applies only the migrations missing in the database, so running it on every deployment is safe.
+          # DbConnectionString is a secret variable defined in the pipeline settings, never in this file.
+          - script: |
+              # An undefined variable is not replaced and stays as the text "$(DbConnectionString)".
+              if [ -z "$DB_CONNECTION" ] || [[ "$DB_CONNECTION" == '$('* ]]; then
+                echo "##vso[task.logissue type=error]La variable secrète DbConnectionString n'est pas définie dans le pipeline."
+                exit 1
+              fi
+              chmod +x "$(Pipeline.Workspace)/NREPortal-Drop/migrations/efbundle"
+              "$(Pipeline.Workspace)/NREPortal-Drop/migrations/efbundle" --connection "$DB_CONNECTION"
+            displayName: 'Appliquer les migrations sur Azure SQL'
+            env:
+              DB_CONNECTION: $(DbConnectionString)
+
           - task: AzureWebApp@1
             displayName: 'Déployer NREPortal.API'
             inputs:
-              azureSubscription: 'devopsProjet'
+              azureSubscription: '$(azureSubscription)'
               appType: 'webAppLinux'
-              appName: 'devopsProjet'
+              appName: '$(apiAppName)'
               package: '$(Pipeline.Workspace)/NREPortal-Drop/api/*.zip'
 
           - task: AzureWebApp@1
             displayName: 'Déployer NREPortal.Web'
             inputs:
-              azureSubscription: 'devopsProjet'
+              azureSubscription: '$(azureSubscription)'
               appType: 'webAppLinux'
-              appName: 'devopsProjet-web'
+              appName: '$(webAppName)'
               package: '$(Pipeline.Workspace)/NREPortal-Drop/web/*.zip'
 
-          - task: AzureCLI@2
-            displayName: 'Vérifier la santé et stopper si crash (économie quota F1)'
+          # The API route also reads the database, so a 200 means API + database work.
+          # A few tries give the apps time to restart after the deployment.
+          - task: Bash@3
+            displayName: "Vérifier que l'API et le Web répondent"
             inputs:
-              azureSubscription: 'devopsProjet'
-              scriptType: 'bash'
-              scriptLocation: 'inlineScript'
-              inlineScript: |
-                sleep 15
-                STATUS_API=$(curl -s -o /dev/null -w "%{http_code}" https://devopsprojet-fahrbjeyhrf9bucf.francecentral-01.azurewebsites.net || echo "000")
-                if [ "$STATUS_API" -ge 500 ] || [ "$STATUS_API" -eq 000 ]; then
-                  echo "##vso[task.logissue type=warning]L'API crashe au démarrage (HTTP $STATUS_API)."
-                  az webapp stop --name devopsProjet --resource-group ProjetDevops
-                  az webapp stop --name devopsProjet-web --resource-group ProjetDevops
-                  exit 1
-                fi
+              targetType: 'inline'
+              script: |
+                check() {
+                  for i in $(seq 1 8); do
+                    STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$2" || echo "000")
+                    echo "$1 - try $i: HTTP $STATUS"
+                    [ "$STATUS" = "200" ] && return 0
+                    sleep 15
+                  done
+                  echo "##vso[task.logissue type=error]$1 ne répond pas (HTTP $STATUS) : $2"
+                  return 1
+                }
+                check "API" "$(apiUrl)/api/ner/sources" && check "Web" "$(webUrl)/"
