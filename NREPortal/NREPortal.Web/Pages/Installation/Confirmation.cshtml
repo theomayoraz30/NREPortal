@@ -1,7 +1,7 @@
 @page "/installation/confirmation"
 @model NREPortal.Web.Pages.Installation.ConfirmationModel
 @{
-    ViewData["Title"] = "Déclaration enregistrée";
+    ViewData["Title"] = "Installation enregistrée";
     var breadcrumb = new[]
     {
         new BreadcrumbItem("Home", "/"),
@@ -13,9 +13,12 @@
 
 <partial name="_Breadcrumb" model="breadcrumb" />
 
-<div class="alert alert-success" role="status">
-    <p class="mb-1 fw-semibold">Votre déclaration a bien été enregistrée.</p>
-    <ul class="mb-0">
+@* Confirmation shown once the declaration is saved (US-40): message and registration number to keep as proof. *@
+<div class="wizard-panel text-center" role="status">
+    <p class="fs-3 mb-3">Votre installation a été enregistrée</p>
+    <p class="fs-3">N° d'enregistrement : <strong id="registration-number">@Model.Installation.RegistrationNumber</strong></p>
+
+    <ul class="list-unstyled text-muted mt-4 mb-0">
         <li>Surface : @Model.Installation.SurfaceM2.ToString("0.##") m²</li>
         @if (Model.Installation.PowerKw is double powerKw)
         {
@@ -28,4 +31,6 @@
     </ul>
 </div>
 
-<a asp-page="/Index" class="btn btn-outline-dark">Retour à l'accueil</a>
+<div class="d-flex justify-content-center mt-4">
+    <a asp-page="/Index" class="btn btn-outline-dark btn-lg" aria-label="Retour à la page d'accueil">Home</a>
+</div>

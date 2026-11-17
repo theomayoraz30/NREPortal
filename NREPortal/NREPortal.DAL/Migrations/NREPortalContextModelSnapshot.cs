@@ -635,6 +635,10 @@ namespace NREPortal.DAL.Migrations
                     b.Property<string>("PvCellType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
                     b.Property<string>("Street")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -652,6 +656,10 @@ namespace NREPortal.DAL.Migrations
                         .HasColumnType("float");
 
                     b.HasKey("PrivateInstallationId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasFilter("[RegistrationNumber] IS NOT NULL");
 
                     b.ToTable("PrivateInstallations");
                 });

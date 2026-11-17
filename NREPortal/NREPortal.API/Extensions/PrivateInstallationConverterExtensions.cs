@@ -28,6 +28,7 @@ public static class PrivateInstallationConverterExtensions
     public static PrivateInstallationDTO ToPrivateInstallationDTO(this PrivateInstallation installation) => new()
     {
         Id = installation.PrivateInstallationId,
+        RegistrationNumber = installation.RegistrationNumber ?? string.Empty,
         EnergyType = installation.EnergyType,
         SurfaceM2 = installation.SurfaceM2,
         PowerKw = installation.PowerKw,

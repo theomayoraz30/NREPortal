@@ -33,6 +33,15 @@ public class NREPortalContext : DbContext
             .WithOne(i => i.NreSource)
             .HasForeignKey(i => i.NreSourceId);
 
+        // The registration number identifies a single declaration, so it must be unique.
+        modelBuilder.Entity<PrivateInstallation>()
+            .HasIndex(i => i.RegistrationNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<PrivateInstallation>()
+            .Property(i => i.RegistrationNumber)
+            .HasMaxLength(7);
+
         modelBuilder.Entity<NreSource>().HasData(NreSeedData.Sources);
         modelBuilder.Entity<NreProduction>().HasData(NreSeedData.Productions);
         modelBuilder.Entity<NreInstallation>().HasData(NreSeedData.Installations);
