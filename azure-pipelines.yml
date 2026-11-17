@@ -1,3 +1,6 @@
+# Build number with the date and the run of the day, e.g. 20261117.1 (as in the course pipeline).
+name: $(date:yyyyMMdd)$(rev:.r)
+
 trigger:
 - main
 - develop
