@@ -1,0 +1,49 @@
+@page "/installation/orientation"
+@model NREPortal.Web.Pages.Installation.OrientationModel
+@{
+    Layout = "_WizardLayout";
+    ViewData["WizardStep"] = RegistrationStep.Orientation;
+}
+
+<form method="post" novalidate>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-1">Veuillez corriger les champs suivants :</p>
+            <ul class="mb-0">
+                @foreach (var field in new[] { "Orientation.Azimuth", "Orientation.Tilt" })
+                {
+                    if (ViewData.ModelState.TryGetValue(field, out var entry))
+                    {
+                        foreach (var error in entry.Errors)
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    }
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <label asp-for="Orientation.Azimuth" class="col-md-6 col-form-label fs-5"></label>
+        <div class="col-md-4">
+            <input asp-for="Orientation.Azimuth" class="form-control" type="number" min="-180" max="180" step="any" />
+            <div class="form-text">Sud = 0°, Est = -90°, Ouest = +90°</div>
+            <span asp-validation-for="Orientation.Azimuth" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <label asp-for="Orientation.Tilt" class="col-md-6 col-form-label fs-5"></label>
+        <div class="col-md-4">
+            <input asp-for="Orientation.Tilt" class="form-control" type="number" min="0" max="90" step="any" inputmode="decimal" />
+            <span asp-validation-for="Orientation.Tilt" class="text-danger"></span>
+        </div>
+    </div>
+
+    @* "Next" comes first in the markup so the Enter key submits it; flex-row-reverse still shows it on the right. *@
+    <div class="d-flex flex-row-reverse justify-content-between mt-4">
+        <button type="submit" class="btn btn-outline-dark btn-lg" aria-label="Étape suivante">Suivant &rarr;</button>
+        <button type="submit" asp-page-handler="Previous" class="btn btn-outline-dark btn-lg" aria-label="Étape précédente">&larr; Précédent</button>
+    </div>
+</form>

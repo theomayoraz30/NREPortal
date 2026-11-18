@@ -1,0 +1,72 @@
+@page "/installation/surface"
+@model NREPortal.Web.Pages.Installation.SurfaceModel
+@{
+    Layout = "_WizardLayout";
+    ViewData["WizardStep"] = RegistrationStep.Surface;
+}
+
+<form method="post" novalidate>
+    @if (Model.SubmitError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.SubmitError</div>
+    }
+    else if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-1">Veuillez corriger les champs suivants :</p>
+            <ul class="mb-0">
+                @foreach (var field in new[] { "Surface.Length", "Surface.Width" })
+                {
+                    if (ViewData.ModelState.TryGetValue(field, out var entry))
+                    {
+                        foreach (var error in entry.Errors)
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    }
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <label asp-for="Surface.Length" class="col-md-6 col-form-label fs-5"></label>
+        <div class="col-md-4">
+            <input asp-for="Surface.Length" class="form-control" type="number" min="0.1" max="1000" step="any" />
+            <span asp-validation-for="Surface.Length" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <label asp-for="Surface.Width" class="col-md-6 col-form-label fs-5"></label>
+        <div class="col-md-4">
+            <input asp-for="Surface.Width" class="form-control" type="number" min="0.1" max="1000" step="any" />
+            <span asp-validation-for="Surface.Width" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row mb-3">
+        @* Calculated by registration-surface.js while the owner types; the API calculates it again when saving. *@
+        <label for="surface-result" class="col-md-6 col-form-label fs-5">Surface [m²]</label>
+        <div class="col-md-4">
+            <output id="surface-result" class="form-control bg-light" aria-live="polite">@(Model.Surface.Surface?.ToString("0.##") ?? "–")</output>
+        </div>
+    </div>
+
+    @* "Save" comes first in the markup so the Enter key submits it; flex-row-reverse still shows it on the right. *@
+    <div class="d-flex flex-row-reverse justify-content-between mt-4">
+        <button type="submit" class="btn btn-outline-dark btn-lg" aria-label="Enregistrer ma déclaration" title="Enregistrer">
+            @* Floppy disk icon of the save button. *@
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 3h13l4 4v14H4z" />
+                <path d="M8 3v6h8V3" />
+                <rect x="8" y="14" width="9" height="5" />
+            </svg>
+            Enregistrer
+        </button>
+        <button type="submit" asp-page-handler="Previous" class="btn btn-outline-dark btn-lg" aria-label="Étape précédente">&larr; Précédent</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/registration-surface.js" asp-append-version="true"></script>
+}

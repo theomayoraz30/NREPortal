@@ -12,6 +12,7 @@ public class NREPortalContext : DbContext
     public DbSet<NreProduction> NreProductions => Set<NreProduction>();
     public DbSet<NreInstallation> NreInstallations => Set<NreInstallation>();
     public DbSet<EnergyCategory> EnergyCategories => Set<EnergyCategory>();
+    public DbSet<PrivateInstallation> PrivateInstallations => Set<PrivateInstallation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,15 @@ public class NREPortalContext : DbContext
             .HasMany(s => s.Installations)
             .WithOne(i => i.NreSource)
             .HasForeignKey(i => i.NreSourceId);
+
+        // The registration number identifies a single declaration, so it must be unique.
+        modelBuilder.Entity<PrivateInstallation>()
+            .HasIndex(i => i.RegistrationNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<PrivateInstallation>()
+            .Property(i => i.RegistrationNumber)
+            .HasMaxLength(7);
 
         modelBuilder.Entity<NreSource>().HasData(NreSeedData.Sources);
         modelBuilder.Entity<NreProduction>().HasData(NreSeedData.Productions);

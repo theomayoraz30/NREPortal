@@ -593,6 +593,77 @@ namespace NREPortal.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NREPortal.DAL.Entities.PrivateInstallation", b =>
+                {
+                    b.Property<int>("PrivateInstallationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PrivateInstallationId"));
+
+                    b.Property<double>("AzimuthDeg")
+                        .HasColumnType("float");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DeclaredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EnergyType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IntegrationType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("LengthM")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("PowerKw")
+                        .HasColumnType("float");
+
+                    b.Property<string>("PvCellType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<string>("Street")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("SurfaceM2")
+                        .HasColumnType("float");
+
+                    b.Property<double>("TiltDeg")
+                        .HasColumnType("float");
+
+                    b.Property<double>("WidthM")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("YearlyProductionKwh")
+                        .HasColumnType("float");
+
+                    b.HasKey("PrivateInstallationId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique()
+                        .HasFilter("[RegistrationNumber] IS NOT NULL");
+
+                    b.ToTable("PrivateInstallations");
+                });
+
             modelBuilder.Entity("NREPortal.DAL.Entities.NreInstallation", b =>
                 {
                     b.HasOne("NREPortal.DAL.Entities.NreSource", "NreSource")

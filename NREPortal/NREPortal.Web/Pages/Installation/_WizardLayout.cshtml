@@ -1,0 +1,44 @@
+@* Frame shared by the four wizard steps: title, breadcrumb and side tabs. Each step page sets ViewData["WizardStep"]. *@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Saisie de mon installation privée";
+    var currentStep = ViewData["WizardStep"] as RegistrationStep? ?? RegistrationStep.Location;
+    var breadcrumb = new[]
+    {
+        new BreadcrumbItem("Home", "/"),
+        new BreadcrumbItem("Installation privée")
+    };
+    var steps = new (RegistrationStep Step, string Label)[]
+    {
+        (RegistrationStep.Location, "Localisation"),
+        (RegistrationStep.InstallationType, "Type d'installation"),
+        (RegistrationStep.Orientation, "Orientation"),
+        (RegistrationStep.Surface, "Surface")
+    };
+}
+
+<h1 class="text-center">Saisie de mon installation privée</h1>
+
+<partial name="_Breadcrumb" model="breadcrumb" />
+
+<div class="row">
+    <div class="col-md-3">
+        @* Tabs only show progress: steps are reached with the Next/Previous buttons so each one is validated. *@
+        <ol class="wizard-steps list-unstyled">
+            @foreach (var (step, label) in steps)
+            {
+                var isCurrent = step == currentStep;
+                <li class="wizard-step @(isCurrent ? "active" : "")" aria-current="@(isCurrent ? "step" : null)">@label</li>
+            }
+        </ol>
+    </div>
+    <div class="col-md-9">
+        <div class="wizard-panel">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
