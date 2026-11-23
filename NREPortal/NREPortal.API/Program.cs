@@ -29,6 +29,15 @@ var app = builder.Build();
 // The SQLite file is created and migrated when the API starts, so no separate migration step is needed.
 using (var scope = app.Services.CreateScope())
 {
+    // SQLite creates the file but not its folder (e.g. /home/data on Azure App Service).
+    var dataSource = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(
+        builder.Configuration.GetConnectionString("DefaultConnection")).DataSource;
+    var folder = Path.GetDirectoryName(Path.GetFullPath(dataSource));
+    if (!string.IsNullOrEmpty(folder))
+    {
+        Directory.CreateDirectory(folder);
+    }
+
     scope.ServiceProvider.GetRequiredService<NREPortalContext>().Database.Migrate();
 }
 
