@@ -7,9 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-// The API is the only executable that talks directly to SQL Server.
+// The API is the only executable that talks directly to the database (an embedded SQLite file).
 builder.Services.AddDbContext<NREPortalContext>(options =>
-    options.UseSqlServer(
+    options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Business services are registered behind interfaces so controllers only
@@ -25,6 +25,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// The SQLite file is created and migrated when the API starts, so no separate migration step is needed.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<NREPortalContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
