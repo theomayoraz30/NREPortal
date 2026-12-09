@@ -46,4 +46,15 @@ public class RegistrationNumberServiceTests
         // With 9 million possible numbers, 100 draws are almost never the same.
         Assert.True(numbers.Distinct().Count() > 95);
     }
+
+    [Fact]
+    public async Task GenerateUniqueAsync_ReturnsANumberNotYetInTheDatabase()
+    {
+        using var database = new TestDatabase();
+
+        var number = await new RegistrationNumberService(database.Context).GenerateUniqueAsync();
+
+        Assert.Matches(@"^\d{7}$", number);
+        Assert.DoesNotContain(database.Context.PrivateInstallations, i => i.RegistrationNumber == number);
+    }
 }

@@ -1,0 +1,74 @@
+# Pipeline 4 : nightly build de main, du lundi au vendredi à 02:00 UTC.
+name: $(date:yyyyMMdd)$(rev:.r)
+
+# Pas de lancement sur push ni sur PR : seul le planning (schedules) ci-dessous le déclenche.
+# Il reste possible de le lancer à la main avec "Run pipeline".
+trigger: none
+pr: none
+
+schedules:
+- cron: '0 2 * * 1-5'
+  displayName: 'Nightly build (main)'
+  branches:
+    include:
+    - main
+  # Ne tourne que si main a changé depuis le dernier run planifié réussi.
+  always: false
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Installer .NET 10 SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '10.0.x'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore NuGet'
+  inputs:
+    command: 'restore'
+    projects: '**/*.sln'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build Solution'
+  inputs:
+    command: 'build'
+    projects: '**/*.sln'
+    arguments: '--configuration $(buildConfiguration) --no-restore'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Exécuter les tests'
+  inputs:
+    command: 'test'
+    projects: '**/*Tests.csproj'
+    arguments: '--configuration $(buildConfiguration) --no-build'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish NREPortal.API'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: '**/NREPortal.API.csproj'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/api'
+    zipAfterPublish: true
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish NREPortal.Web'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: '**/NREPortal.Web.csproj'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web'
+    zipAfterPublish: true
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Publier les artefacts'
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)'
+    artifact: 'NREPortal-Drop'
+    publishLocation: 'pipeline'
