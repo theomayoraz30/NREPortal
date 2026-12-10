@@ -1,0 +1,84 @@
+# Pipeline 3 : nightly build de main, du lundi au vendredi à 02:00 UTC.
+# Généré par GitHub Actions Importer depuis le pipeline Azure « 2026UAS09-NREPortal-Nightly »
+# (dry-run du 2026-12-10), puis corrigé à la main. Les corrections sont marquées « Corrigé : ».
+name: Nightly
+
+on:
+  # GitHub lance toujours un schedule sur la branche par défaut (main) : le filtre de branche
+  # d'Azure n'a pas d'équivalent, mais le résultat est le même ici.
+  schedule:
+  - cron: 0 2 * * 1-5
+  # Corrigé : dans Azure on peut lancer la nightly à la main (« Run pipeline »).
+  workflow_dispatch:
+
+env:
+  buildConfiguration: Release
+  # Corrigé : le CLI dotnet ne prend pas de glob (**/*.sln), on donne le chemin de la solution.
+  SOLUTION: NREPortal/NREPortal.sln
+
+permissions:
+  contents: read
+  actions: read
+  checks: write
+
+jobs:
+  # Corrigé : « always: false » d'Azure (ne tourner que si main a changé depuis le dernier run planifié
+  # réussi) a disparu sans avertissement à la conversion. Ce job refait le test à la main.
+  changes:
+    name: main a-t-il changé ?
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+    - name: Comparer avec le dernier run planifié réussi
+      id: check
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        if [ "${{ github.event_name }}" != "schedule" ]; then
+          echo "Lancement manuel : le build tourne toujours."
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        LAST=$(gh run list -R "${{ github.repository }}" --workflow nightly.yml --event schedule --status success --limit 1 --json headSha -q '.[0].headSha')
+        echo "Dernier run planifié réussi : ${LAST:-aucun} / commit actuel : ${{ github.sha }}"
+        if [ "$LAST" = "${{ github.sha }}" ]; then
+          echo "main n'a pas changé : nightly sautée."
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        fi
+
+  build:
+    name: Build, tests et artefacts
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+    - name: Installer .NET 10 SDK
+      uses: actions/setup-dotnet@v4.0.0
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore NuGet
+      run: dotnet restore "$SOLUTION"
+    - name: Build Solution
+      run: dotnet build "$SOLUTION" --configuration ${{ env.buildConfiguration }} --no-restore
+    - name: Exécuter les tests
+      run: dotnet test "$SOLUTION" --logger trx --results-directory "${{ runner.temp }}/tests" --configuration ${{ env.buildConfiguration }} --no-build
+    - name: Rapport de tests
+      uses: NasAmin/trx-parser@v0.5.0
+      if: always()
+      with:
+        TRX_PATH: "${{ runner.temp }}/tests"
+        REPO_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+    - name: Publish NREPortal.API
+      run: dotnet publish NREPortal/NREPortal.API/NREPortal.API.csproj --configuration ${{ env.buildConfiguration }} --no-build --output ${{ runner.temp }}/drop/api
+    - name: Publish NREPortal.Web
+      run: dotnet publish NREPortal/NREPortal.Web/NREPortal.Web.csproj --configuration ${{ env.buildConfiguration }} --no-build --output ${{ runner.temp }}/drop/web
+    - name: Publier les artefacts
+      uses: actions/upload-artifact@v4.1.0
+      with:
+        name: NREPortal-Drop
+        path: "${{ runner.temp }}/drop"

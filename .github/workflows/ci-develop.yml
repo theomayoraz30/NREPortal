@@ -1,0 +1,58 @@
+# Pipeline 2 : intégration continue de develop.
+# Généré par GitHub Actions Importer depuis le pipeline classic (éditeur graphique) Azure
+# « 2026UAS09-NREPortal-CI-develop » (dry-run du 2026-12-10), puis corrigé à la main.
+# Les corrections sont marquées « Corrigé : ».
+name: CI develop
+
+on:
+  push:
+    branches:
+    - develop
+  # Corrigé : dans Azure, les PR vers develop sont validées par une branch policy, que l'outil ne voit pas.
+  pull_request:
+    branches:
+    - develop
+
+env:
+  buildConfiguration: Release
+  system_debug: 'false'
+  # Corrigé : le CLI dotnet ne prend pas de glob (**/*.sln), on donne le chemin de la solution.
+  SOLUTION: NREPortal/NREPortal.sln
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  build:
+    # Corrigé : « Agent job 1 » est le nom par défaut du job dans l'éditeur classic.
+    name: Build, tests et artefacts
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+    - name: Installer .NET 10 SDK
+      uses: actions/setup-dotnet@v4.0.0
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore NuGet
+      run: dotnet restore "$SOLUTION" --verbosity "Normal"
+    - name: Build Solution
+      run: dotnet build "$SOLUTION" --configuration ${{ env.buildConfiguration }} --no-restore
+    - name: Exécuter les tests
+      run: dotnet test "$SOLUTION" --logger trx --results-directory "${{ runner.temp }}/tests" --configuration ${{ env.buildConfiguration }} --no-build
+    - name: Rapport de tests
+      uses: NasAmin/trx-parser@v0.5.0
+      if: always()
+      with:
+        TRX_PATH: "${{ runner.temp }}/tests"
+        REPO_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+    - name: Publish NREPortal.API
+      run: dotnet publish NREPortal/NREPortal.API/NREPortal.API.csproj --configuration ${{ env.buildConfiguration }} --no-build --output ${{ runner.temp }}/drop/api
+    - name: Publish NREPortal.Web
+      run: dotnet publish NREPortal/NREPortal.Web/NREPortal.Web.csproj --configuration ${{ env.buildConfiguration }} --no-build --output ${{ runner.temp }}/drop/web
+    - name: Publier les artefacts
+      uses: actions/upload-artifact@v4.1.0
+      with:
+        name: NREPortal-Drop
+        path: "${{ runner.temp }}/drop"
