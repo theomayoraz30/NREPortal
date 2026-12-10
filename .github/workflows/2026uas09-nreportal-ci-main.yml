@@ -1,0 +1,43 @@
+name: 2026UAS09FA/2026UAS09-NREPortal-CI-main
+on:
+  push:
+    branches:
+    - main
+env:
+  buildConfiguration: Release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4.1.0
+    - name: Installer .NET 10 SDK
+      uses: actions/setup-dotnet@v4.0.0
+      with:
+        dotnet-version: 10.0.x
+    # The dotnet CLI does not accept glob patterns. Consider using a solution file to act on multiple projects at once.
+    - name: Restore NuGet
+      run: dotnet restore **/*.sln
+    # The dotnet CLI does not accept glob patterns. Consider using a solution file to act on multiple projects at once.
+    - name: Build Solution
+      run: dotnet build **/*.sln --configuration ${{ env.buildConfiguration }} --no-restore
+    # The dotnet CLI does not accept glob patterns. Consider using a solution file to act on multiple projects at once.
+    - name: Exécuter les tests
+      run: dotnet test **/*Tests.csproj --logger trx --results-directory "${{ runner.temp }}" --configuration ${{ env.buildConfiguration }} --no-build
+    - name: Exécuter les tests
+      uses: NasAmin/trx-parser@v0.5.0
+      if: always()
+      with:
+        TRX_PATH: "${{ runner.temp }}"
+        REPO_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+    # The dotnet CLI does not accept glob patterns. Consider using a solution file to act on multiple projects at once.
+    - name: Publish NREPortal.API
+      run: dotnet publish **/NREPortal.API.csproj --configuration ${{ env.buildConfiguration }} --output ${{ runner.temp }}/api
+    # The dotnet CLI does not accept glob patterns. Consider using a solution file to act on multiple projects at once.
+    - name: Publish NREPortal.Web
+      run: dotnet publish **/NREPortal.Web.csproj --configuration ${{ env.buildConfiguration }} --output ${{ runner.temp }}/web
+    - name: Publier les artefacts
+      uses: actions/upload-artifact@v4.1.0
+      with:
+        name: NREPortal-Drop
+        path: "${{ runner.temp }}"
