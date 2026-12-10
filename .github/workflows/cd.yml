@@ -1,0 +1,85 @@
+# Pipeline 4 : déploiement (CD), lancé à la main comme la release classique Azure.
+# Généré par GitHub Actions Importer depuis la release Azure « 2026UAS09-NREPortal-CD »
+# (dry-run du 2026-12-10), puis corrigé à la main. Les corrections sont marquées « Corrigé : ».
+#
+# Utilisation : Actions → CD → Run workflow. Sans numéro de run, on déploie l'artefact
+# du dernier run réussi de « CI main » sur main (comme « Create release » dans Azure).
+name: CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: "Run de CI main à déployer (vide = dernier run réussi sur main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  Production:
+    name: Déploiement Azure (production)
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    # Corrigé : l'étape « Appliquer les migrations sur Azure SQL », désactivée dans Azure, était recopiée
+    # avec « if: 'false' ». Elle est supprimée : l'API applique ses migrations SQLite au démarrage.
+    steps:
+    # Corrigé : l'outil ne récupère pas l'artefact (chemins _NREPortal/NREPortal-Drop de l'agent Azure).
+    - name: Choisir le run de CI main
+      id: run
+      env:
+        GH_TOKEN: ${{ github.token }}
+        INPUT_RUN: ${{ inputs.ci_run_id }}
+      run: |-
+        RUN_ID="$INPUT_RUN"
+        if [ -z "$RUN_ID" ]; then
+          RUN_ID=$(gh run list -R "${{ github.repository }}" --workflow ci-main.yml --branch main --event push --status success --limit 1 --json databaseId -q '.[0].databaseId')
+        fi
+        if [ -z "$RUN_ID" ]; then
+          echo "::error::Aucun run réussi de CI main sur main."
+          exit 1
+        fi
+        echo "Déploiement de l'artefact du run $RUN_ID"
+        echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+    - name: Télécharger l'artefact NREPortal-Drop
+      uses: actions/download-artifact@v4
+      with:
+        name: NREPortal-Drop
+        path: drop
+        run-id: ${{ steps.run.outputs.id }}
+        github-token: ${{ github.token }}
+    # Corrigé : l'outil génère azure/login avec secrets.AZURE_CREDENTIALS (service principal, depuis la
+    # service connection Azure). Le dépôt utilise déjà les publish profiles, on les reprend.
+    - name: Déployer NREPortal.API
+      uses: azure/webapps-deploy@v3.0.0
+      with:
+        app-name: ${{ vars.AZURE_API_APP_NAME }}
+        publish-profile: ${{ secrets.AZURE_API_PUBLISH_PROFILE }}
+        package: drop/api
+    - name: Déployer NREPortal.Web
+      uses: azure/webapps-deploy@v3.0.0
+      with:
+        app-name: ${{ vars.AZURE_WEB_APP_NAME }}
+        publish-profile: ${{ secrets.AZURE_WEB_PUBLISH_PROFILE }}
+        package: drop/web
+    # Corrigé : « ##vso[task.logissue type=error] » est la syntaxe Azure, remplacée par « ::error:: ».
+    - name: Vérifier que l'API et le Web répondent
+      run: |-
+        check() {
+          for i in $(seq 1 8); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$2" || echo "000")
+            echo "$1 - try $i: HTTP $STATUS"
+            [ "$STATUS" = "200" ] && return 0
+            sleep 15
+          done
+          echo "::error::$1 ne répond pas (HTTP $STATUS) : $2"
+          return 1
+        }
+        check "API" "https://nreportalprod-api-gbhjapdahcbag8ej.norwayeast-01.azurewebsites.net/api/ner/sources" \
+          && check "Web" "https://nreportalprod-web-f8eqancnfqf2fsc4.norwayeast-01.azurewebsites.net/"
+      shell: bash
